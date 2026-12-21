@@ -1,0 +1,76 @@
+
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import type { Product } from "../types/types";
+
+type CartItem = Product & {
+  quantity: number;
+};
+
+type CartState = {
+  items: CartItem[];
+};
+
+const initialState: CartState = {
+  items: JSON.parse(
+    localStorage.getItem("cart") || "[]"
+  ),
+};
+
+const cartSlice = createSlice({
+  name: "cart",
+  initialState,
+  reducers: 
+{
+addToCart: 
+   (state, action: PayloadAction<{ product: Product; quantity: number }>) => {
+    const { product, quantity } = action.payload;
+
+    const existingItem = state.items.find(
+    (item) => item.id === product.id
+   );
+
+   if (existingItem) {
+    existingItem.quantity += quantity;
+   } else {
+    state.items.push({
+      ...product,
+      quantity,
+    });
+   }
+   },
+
+   increaseQuantity: (state, action: PayloadAction<number>) => {
+  const item = state.items.find(
+    (item) => item.id === action.payload
+  );
+
+  if (item && item.quantity < item.stock) {
+    item.quantity += 1;
+  }
+},
+    decreaseQuantity: (state, action: PayloadAction<number>) => {
+      const item = state.items.find(
+        (item) => item.id === action.payload
+      );
+
+      if (item && item.quantity > 1) {
+        item.quantity -= 1;
+      }
+    },
+
+    removeFromCart: (state, action: PayloadAction<number>) => {
+      state.items = state.items.filter(
+        (item) => item.id !== action.payload
+      );
+    },
+  },
+});
+
+export const {
+  addToCart,
+  increaseQuantity,
+  decreaseQuantity,
+  removeFromCart,
+} = cartSlice.actions;
+
+export default cartSlice.reducer;
