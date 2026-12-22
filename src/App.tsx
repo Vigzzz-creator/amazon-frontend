@@ -13,6 +13,8 @@ import Wishlist from "./pages/Wishlist";
 import SearchResults from "./pages/SearchResults";
 import Products from "./pages/products";
 import Checkout from "./pages/checkout";
+import OrderConfirmation from "./pages/orderConfirmation";
+import MyOrders from "./pages/MyOrders";
 
 function App() {
   return (
@@ -51,6 +53,8 @@ function App() {
         <Route path="/search" element={<SearchResults />} />
         <Route path="/products" element={<Products />} />
         <Route path="/checkout" element={<Checkout />} />
+        <Route path="/order-confirmation"element={<OrderConfirmation />}/>
+        <Route path="/my-orders" element={<MyOrders />} />
       </Routes>
     </BrowserRouter>
   );

@@ -28,6 +28,7 @@ function ProductCard({ product }: ProductCardProps) {
     }
   };
 
+
   return (
     <div className="w-full rounded-lg bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
 
@@ -50,7 +51,7 @@ function ProductCard({ product }: ProductCardProps) {
       {/* Product Image and Name */}
       <Link to={`/product/${product.id}`}>
         <img
-          src={product.image}
+          src={`${import.meta.env.BASE_URL}${product.image.replace(/^\//, "")}`}
           alt={product.name}
           className="h-48 w-full object-contain"
         />

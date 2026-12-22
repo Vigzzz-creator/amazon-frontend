@@ -52,15 +52,15 @@ function ProductDetails() {
   };
 
   const handleBuyNow = () => {
-  dispatch(
-    addToCart({
-      product,
-      quantity,
-    })
-  );
-
-  navigate("/cart");
-};
+    navigate("/checkout", {
+      state: {
+        buyNowItem: {
+          ...product,
+          quantity,
+        },
+      },
+    });
+  };
   const deliveryDate = new Date();
   deliveryDate.setDate(deliveryDate.getDate() + 3);
 
@@ -101,7 +101,7 @@ function ProductDetails() {
         }`}
       >
         <img
-          src={image}
+          src={`${import.meta.env.BASE_URL}${image.replace(/^\//, "")}`}
           alt={`${product.name} ${index + 1}`}
           className="h-16 w-16 object-contain"
         />
@@ -112,7 +112,7 @@ function ProductDetails() {
   {/* Main Image */}
   <div className="flex flex-1 items-center justify-center">
     <img
-      src={product.images[selectedImage]}
+      src={`${import.meta.env.BASE_URL}${product.images[selectedImage].replace(/^\//, "")}`}
       alt={product.name}
       className="h-80 w-full object-contain transition duration-300 hover:scale-105"
     />

@@ -63,7 +63,7 @@ function Cart() {
                   className="flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-center"
                 >
                   <img
-                    src={item.image}
+                    src={`${import.meta.env.BASE_URL}${item.image.replace(/^\//, "")}`}
                     alt={item.name}
                     className="h-28 w-28 object-contain"
                   />

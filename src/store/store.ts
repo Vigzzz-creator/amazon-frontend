@@ -1,11 +1,23 @@
 import { configureStore } from "@reduxjs/toolkit";
 import cartReducer from "../features/cartSlice";
 import wishlistReducer from "../features/wishlistSlice";
+import orderReducer from "../features/orderSlice";
+
+const savedOrder = JSON.parse(
+  localStorage.getItem("order") || "null"
+);
 
 export const store = configureStore({
   reducer: {
     cart: cartReducer,
     wishlist: wishlistReducer,
+    order: orderReducer,
+  },
+  preloadedState: {
+    order: {
+      currentOrder: savedOrder?.currentOrder ?? null,
+      orders: savedOrder?.orders ?? [],
+    },
   },
 });
 
@@ -21,4 +33,6 @@ store.subscribe(() => {
     "wishlist",
     JSON.stringify(state.wishlist.items)
   );
+
+  localStorage.setItem("order", JSON.stringify(state.order));
 });

@@ -19,39 +19,34 @@ const initialState: CartState = {
 const cartSlice = createSlice({
   name: "cart",
   initialState,
-  reducers: 
-{
-addToCart: 
-   (state, action: PayloadAction<{ product: Product; quantity: number }>) => {
-    const { product, quantity } = action.payload;
+  reducers: {
+    addToCart: (
+      state,
+      action: PayloadAction<{ product: Product; quantity: number }>,
+    ) => {
+      const { product, quantity } = action.payload;
 
-    const existingItem = state.items.find(
-    (item) => item.id === product.id
-   );
+      const existingItem = state.items.find((item) => item.id === product.id);
 
-   if (existingItem) {
-    existingItem.quantity += quantity;
-   } else {
-    state.items.push({
-      ...product,
-      quantity,
-    });
-   }
-   },
+      if (existingItem) {
+        existingItem.quantity += quantity;
+      } else {
+        state.items.push({
+          ...product,
+          quantity,
+        });
+      }
+    },
 
-   increaseQuantity: (state, action: PayloadAction<number>) => {
-  const item = state.items.find(
-    (item) => item.id === action.payload
-  );
+    increaseQuantity: (state, action: PayloadAction<number>) => {
+      const item = state.items.find((item) => item.id === action.payload);
 
-  if (item && item.quantity < item.stock) {
-    item.quantity += 1;
-  }
-},
+      if (item && item.quantity < item.stock) {
+        item.quantity += 1;
+      }
+    },
     decreaseQuantity: (state, action: PayloadAction<number>) => {
-      const item = state.items.find(
-        (item) => item.id === action.payload
-      );
+      const item = state.items.find((item) => item.id === action.payload);
 
       if (item && item.quantity > 1) {
         item.quantity -= 1;
@@ -59,9 +54,11 @@ addToCart:
     },
 
     removeFromCart: (state, action: PayloadAction<number>) => {
-      state.items = state.items.filter(
-        (item) => item.id !== action.payload
-      );
+      state.items = state.items.filter((item) => item.id !== action.payload);
+    },
+
+    clearCart: (state) => {
+      state.items = [];
     },
   },
 });
@@ -71,6 +68,7 @@ export const {
   increaseQuantity,
   decreaseQuantity,
   removeFromCart,
+  clearCart,
 } = cartSlice.actions;
 
 export default cartSlice.reducer;
