@@ -2,9 +2,14 @@ import { configureStore } from "@reduxjs/toolkit";
 import cartReducer from "../features/cartSlice";
 import wishlistReducer from "../features/wishlistSlice";
 import orderReducer from "../features/orderSlice";
+import addressReducer from "../features/addressSlice";
 
 const savedOrder = JSON.parse(
   localStorage.getItem("order") || "null"
+);
+
+const savedAddress = JSON.parse(
+  localStorage.getItem("address") || "null"
 );
 
 export const store = configureStore({
@@ -12,13 +17,19 @@ export const store = configureStore({
     cart: cartReducer,
     wishlist: wishlistReducer,
     order: orderReducer,
+    address: addressReducer,
   },
   preloadedState: {
-    order: {
-      currentOrder: savedOrder?.currentOrder ?? null,
-      orders: savedOrder?.orders ?? [],
-    },
+  order: {
+    currentOrder: savedOrder?.currentOrder ?? null,
+    orders: savedOrder?.orders ?? [],
   },
+
+  address: {
+    items: savedAddress?.items ?? [],
+    selectedAddressId: savedAddress?.selectedAddressId ?? null,
+  },
+},
 });
 
 export type RootState = ReturnType<typeof store.getState>;
@@ -35,4 +46,9 @@ store.subscribe(() => {
   );
 
   localStorage.setItem("order", JSON.stringify(state.order));
+
+  localStorage.setItem(
+  "address",
+  JSON.stringify(state.address)
+);
 });

@@ -1,122 +1,78 @@
-import { useState } from "react";
-import { Link,useNavigate , useLocation } from "react-router-dom";
+
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { placeOrder } from "../features/orderSlice";
 import { useAppDispatch, useAppSelector } from "../hooks/hooks";
 import { clearCart } from "../features/cartSlice";
+import { selectAddress } from "../features/addressSlice";
 
 function Checkout() {
   const cartItems = useAppSelector((state) => state.cart.items);
+
+  const savedAddresses = useAppSelector(
+    (state) => state.address.items
+  );
+
+  const selectedAddressId = useAppSelector(
+    (state) => state.address.selectedAddressId
+  );
+
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const buyNowItem = location.state?.buyNowItem as 
-  | (typeof cartItems)[number]| undefined;
+  // Buy Now item
+  const buyNowItem = location.state?.buyNowItem as
+    | (typeof cartItems)[number]
+    | undefined;
 
-const checkoutItems = buyNowItem ? [buyNowItem] : cartItems;
-  // Form state
-  const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [address, setAddress] = useState("");
-  const [city, setCity] = useState("");
-  const [state, setState] = useState("");
-  const [pinCode, setPinCode] = useState("");
-
-  // Error state
-  const [nameError, setNameError] = useState("");
-  const [phoneError, setPhoneError] = useState("");
-  const [addressError, setAddressError] = useState("");
-  const [cityError, setCityError] = useState("");
-  const [stateError, setStateError] = useState("");
-  const [pinCodeError, setPinCodeError] = useState("");
+  // Items being purchased
+  const checkoutItems = buyNowItem ? [buyNowItem] : cartItems;
 
   // Calculate subtotal
   const subtotal = checkoutItems.reduce(
-  (total, item) => total + item.price * item.quantity,
-  0
-);
+    (total, item) => total + item.price * item.quantity,
+    0
+  );
 
-  // Validate all fields
-  const validateForm = () => {
-    let isValid = true;
-
-    if (fullName.trim() === "") {
-      setNameError("Please enter your full name");
-      isValid = false;
-    } else {
-      setNameError("");
-    }
-
-    if (!/^[6-9]\d{9}$/.test(phone.trim())) {
-      setPhoneError("Enter a valid 10-digit mobile number");
-      isValid = false;
-    } else {
-      setPhoneError("");
-    }
-
-    if (address.trim().length < 5) {
-      setAddressError("Please enter a complete street address");
-      isValid = false;
-    } else {
-      setAddressError("");
-    }
-
-    if (city.trim() === "") {
-      setCityError("Please enter your city");
-      isValid = false;
-    } else {
-      setCityError("");
-    }
-
-    if (state.trim() === "") {
-      setStateError("Please enter your state");
-      isValid = false;
-    } else {
-      setStateError("");
-    }
-
-    if (!/^[1-9]\d{5}$/.test(pinCode.trim())) {
-      setPinCodeError("Enter a valid 6-digit PIN code");
-      isValid = false;
-    } else {
-      setPinCodeError("");
-    }
-
-    return isValid;
-  };
-
-  // Handle form submission
+  // Handle order submission
   const handlePlaceOrder = (
-  event: React.FormEvent<HTMLFormElement>
-) => {
-  event.preventDefault();
+    event: React.FormEvent<HTMLFormElement>
+  ) => {
+    event.preventDefault();
 
-  if (!validateForm()) {
-    return;
-  }
+    // Find selected address
+    const selectedAddress = savedAddresses.find(
+      (item) => item.id === selectedAddressId
+    );
 
-  const order = {
-    orderId: `ORD-${Date.now()}`,
-    items: checkoutItems,
-    shipping: {
-      fullName,
-      phone,
-      address,
-      city,
-      state,
-      pinCode,
-    },
-    total: subtotal,
+    if (!selectedAddress) {
+      alert("Please select a delivery address");
+      return;
+    }
+
+    const order = {
+      orderId: `ORD-${Date.now()}`,
+      items: checkoutItems,
+      shipping: {
+        fullName: selectedAddress.fullName,
+        phone: selectedAddress.phone,
+        address: selectedAddress.address,
+        city: selectedAddress.city,
+        state: selectedAddress.state,
+        pinCode: selectedAddress.pinCode,
+      },
+      total: subtotal,
+    };
+
+    dispatch(placeOrder(order));
+
+    // Clear cart only for normal checkout
+    if (!buyNowItem) {
+      dispatch(clearCart());
+    }
+
+    navigate("/order-confirmation");
   };
-
-  dispatch(placeOrder(order));
-  if (!buyNowItem) {
-  dispatch(clearCart());
-}
-  navigate("/order-confirmation");
-};
-  const inputClass =
-    "w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-400";
 
   return (
     <div className="mx-auto max-w-6xl p-4">
@@ -135,6 +91,7 @@ const checkoutItems = buyNowItem ? [buyNowItem] : cartItems;
         <p>Your cart is empty.</p>
       ) : (
         <div className="grid gap-6 md:grid-cols-3">
+
           {/* Shipping Address */}
           <form
             onSubmit={handlePlaceOrder}
@@ -142,143 +99,78 @@ const checkoutItems = buyNowItem ? [buyNowItem] : cartItems;
             noValidate
           >
             <h2 className="mb-5 text-xl font-semibold">
-              Shipping Address
+              Select Delivery Address
             </h2>
 
-            <div className="space-y-4">
-              {/* Full Name */}
+            {savedAddresses.length === 0 ? (
               <div>
-                <label htmlFor="fullName" className="mb-1 block font-medium">
-                  Full Name
-                </label>
-                <input
-                  id="fullName"
-                  type="text"
-                  value={fullName}
-                  onChange={(event) => setFullName(event.target.value)}
-                  placeholder="Enter your full name"
-                  autoComplete="name"
-                  className={inputClass}
-                />
-                {nameError && (
-                  <p className="mt-1 text-sm text-red-600">
-                    {nameError}
-                  </p>
-                )}
-              </div>
+                <p className="mb-3 text-gray-600">
+                  You haven't saved any delivery addresses.
+                </p>
 
-              {/* Phone */}
-              <div>
-                <label htmlFor="phone" className="mb-1 block font-medium">
-                  Phone Number
-                </label>
-                <input
-                  id="phone"
-                  type="tel"
-                  value={phone}
-                  onChange={(event) => setPhone(event.target.value)}
-                  placeholder="Enter 10-digit mobile number"
-                  autoComplete="tel"
-                  maxLength={10}
-                  className={inputClass}
-                />
-                {phoneError && (
-                  <p className="mt-1 text-sm text-red-600">
-                    {phoneError}
-                  </p>
-                )}
+                <Link
+                  to="/saved-address"
+                  className="text-blue-600 hover:underline"
+                >
+                  Add a new address
+                </Link>
               </div>
+            ) : (
+              <div className="space-y-4">
+                {savedAddresses.map((item) => (
+                  <label
+                    key={item.id}
+                    className={`block cursor-pointer rounded-lg border p-4 ${
+                      selectedAddressId === item.id
+                        ? "border-orange-500 bg-orange-50"
+                        : "border-gray-300"
+                    }`}
+                  >
+                    <div className="flex gap-3">
+                      <input
+                        type="radio"
+                        name="deliveryAddress"
+                        checked={selectedAddressId === item.id}
+                        onChange={() =>
+                          dispatch(selectAddress(item.id))
+                        }
+                      />
 
-              {/* Street Address */}
-              <div>
-                <label htmlFor="address" className="mb-1 block font-medium">
-                  Street Address
-                </label>
-                <input
-                  id="address"
-                  type="text"
-                  value={address}
-                  onChange={(event) => setAddress(event.target.value)}
-                  placeholder="Enter your street address"
-                  autoComplete="street-address"
-                  className={inputClass}
-                />
-                {addressError && (
-                  <p className="mt-1 text-sm text-red-600">
-                    {addressError}
-                  </p>
-                )}
-              </div>
+                      <div>
+                        <p className="font-semibold">
+                          {item.fullName}
 
-              {/* City */}
-              <div>
-                <label htmlFor="city" className="mb-1 block font-medium">
-                  City
-                </label>
-                <input
-                  id="city"
-                  type="text"
-                  value={city}
-                  onChange={(event) => setCity(event.target.value)}
-                  placeholder="Enter city"
-                  autoComplete="address-level2"
-                  className={inputClass}
-                />
-                {cityError && (
-                  <p className="mt-1 text-sm text-red-600">
-                    {cityError}
-                  </p>
-                )}
-              </div>
+                          {item.isDefault && (
+                            <span className="ml-2 text-sm text-green-600">
+                              DEFAULT
+                            </span>
+                          )}
+                        </p>
 
-              {/* State */}
-              <div>
-                <label htmlFor="state" className="mb-1 block font-medium">
-                  State
-                </label>
-                <input
-                  id="state"
-                  type="text"
-                  value={state}
-                  onChange={(event) => setState(event.target.value)}
-                  placeholder="Enter state"
-                  autoComplete="address-level1"
-                  className={inputClass}
-                />
-                {stateError && (
-                  <p className="mt-1 text-sm text-red-600">
-                    {stateError}
-                  </p>
-                )}
-              </div>
+                        <p>{item.phone}</p>
+                        <p>{item.address}</p>
 
-              {/* PIN Code */}
-              <div>
-                <label htmlFor="pinCode" className="mb-1 block font-medium">
-                  PIN Code
-                </label>
-                <input
-                  id="pinCode"
-                  type="text"
-                  value={pinCode}
-                  onChange={(event) => setPinCode(event.target.value)}
-                  placeholder="Enter 6-digit PIN code"
-                  inputMode="numeric"
-                  maxLength={6}
-                  autoComplete="postal-code"
-                  className={inputClass}
-                />
-                {pinCodeError && (
-                  <p className="mt-1 text-sm text-red-600">
-                    {pinCodeError}
-                  </p>
-                )}
+                        <p>
+                          {item.city}, {item.state} - {item.pinCode}
+                        </p>
+                      </div>
+                    </div>
+                  </label>
+                ))}
               </div>
-            </div>
+            )}
+
+            <Link
+              to="/saved-address"
+              className="mt-4 inline-block text-blue-600 hover:underline"
+            >
+              + Add or manage addresses
+            </Link>
 
             <button
               type="submit"
-              className="mt-6 w-full rounded-lg bg-yellow-400 px-4 py-3 font-semibold hover:bg-yellow-500"
+              disabled={savedAddresses.length === 0}
+              className="mt-6 w-full rounded-lg bg-yellow-400 px-4 py-3 font-semibold hover:bg-yellow-500 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Place Order
             </button>
@@ -296,7 +188,10 @@ const checkoutItems = buyNowItem ? [buyNowItem] : cartItems;
                 className="flex justify-between gap-3 border-b py-3"
               >
                 <div>
-                  <p className="font-medium">{item.name}</p>
+                  <p className="font-medium">
+                    {item.name}
+                  </p>
+
                   <p className="text-sm text-gray-600">
                     Quantity: {item.quantity}
                   </p>
@@ -310,21 +205,27 @@ const checkoutItems = buyNowItem ? [buyNowItem] : cartItems;
 
             <div className="mt-4 flex justify-between">
               <span>Subtotal</span>
-              <span>₹{subtotal.toLocaleString("en-IN")}</span>
+              <span>
+                ₹{subtotal.toLocaleString("en-IN")}
+              </span>
             </div>
 
             <div className="mt-2 flex justify-between">
               <span>Delivery</span>
-              <span className="text-green-600">Free</span>
+              <span className="text-green-600">
+                Free
+              </span>
             </div>
 
             <div className="mt-4 flex justify-between border-t pt-4 text-lg font-bold">
               <span>Order Total</span>
+
               <span className="text-red-700">
                 ₹{subtotal.toLocaleString("en-IN")}
               </span>
             </div>
           </div>
+
         </div>
       )}
     </div>
