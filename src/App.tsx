@@ -13,10 +13,13 @@ import Wishlist from "./pages/Wishlist";
 import SearchResults from "./pages/SearchResults";
 import Products from "./pages/products";
 import Checkout from "./pages/checkout";
+import OrderConfirmation from "./pages/orderConfirmation";
+import MyOrders from "./pages/MyOrders";
+import SavedAddress from "./pages/savedAddress";
 
 function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename= {import.meta.env.BASE_URL}>
       <Routes>
         <Route
           path="/"
@@ -51,6 +54,9 @@ function App() {
         <Route path="/search" element={<SearchResults />} />
         <Route path="/products" element={<Products />} />
         <Route path="/checkout" element={<Checkout />} />
+        <Route path="/order-confirmation"element={<OrderConfirmation />}/>
+        <Route path="/my-orders" element={<MyOrders />} />
+        <Route path="/saved-address" element={<SavedAddress />} />
       </Routes>
     </BrowserRouter>
   );

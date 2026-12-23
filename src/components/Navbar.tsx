@@ -102,10 +102,12 @@ function Navbar() {
         </button>
 
         {/* Orders */}
-        <button className="hidden shrink-0 rounded-sm border border-transparent px-2 py-1 text-left hover:border-white lg:block">
-          <p className="text-xs">Returns</p>
-          <p className="text-sm font-bold">& Orders</p>
-        </button>
+        <Link
+          to="/my-orders"
+          className="text-white hover:underline"
+        >
+          My Orders
+        </Link>
 
         {/* Wishlist */}
         <Link
