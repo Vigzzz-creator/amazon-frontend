@@ -16,11 +16,18 @@ interface ShippingDetails {
   pinCode: string;
 }
 
+interface PaymentDetails {
+  method: "UPI" | "Card" | "COD" | "Net Banking";
+  status: "Paid" | "Pending" | "Failed";
+  transactionId: string | null;
+}
+
 interface Order {
   orderId: string;
   items: OrderItem[];
   shipping: ShippingDetails;
   total: number;
+  payment: PaymentDetails;
 }
 
 interface OrderState {
