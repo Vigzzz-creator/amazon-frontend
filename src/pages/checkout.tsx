@@ -1,9 +1,12 @@
 
+import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { placeOrder } from "../features/orderSlice";
 import { useAppDispatch, useAppSelector } from "../hooks/hooks";
 import { clearCart } from "../features/cartSlice";
 import { selectAddress } from "../features/addressSlice";
+
+type PaymentMethod = "UPI" | "Card" | "COD" | "Net Banking";
 
 function Checkout() {
   const cartItems = useAppSelector((state) => state.cart.items);
@@ -28,6 +31,12 @@ function Checkout() {
   // Items being purchased
   const checkoutItems = buyNowItem ? [buyNowItem] : cartItems;
 
+  // Payment states
+  const [paymentMethod, setPaymentMethod] =
+    useState<PaymentMethod>("UPI");
+
+  const [upiId, setUpiId] = useState("");
+
   // Calculate subtotal
   const subtotal = checkoutItems.reduce(
     (total, item) => total + item.price * item.quantity,
@@ -40,7 +49,7 @@ function Checkout() {
   ) => {
     event.preventDefault();
 
-    // Find selected address
+    // Validate selected address
     const selectedAddress = savedAddresses.find(
       (item) => item.id === selectedAddressId
     );
@@ -50,9 +59,21 @@ function Checkout() {
       return;
     }
 
+    // Validate UPI ID
+    if (
+      paymentMethod === "UPI" &&
+      !/^[\w.-]+@[\w.-]+$/.test(upiId.trim())
+    ) {
+      alert("Please enter a valid UPI ID");
+      return;
+    }
+
+    // Create order
     const order = {
       orderId: `ORD-${Date.now()}`,
+
       items: checkoutItems,
+
       shipping: {
         fullName: selectedAddress.fullName,
         phone: selectedAddress.phone,
@@ -61,7 +82,17 @@ function Checkout() {
         state: selectedAddress.state,
         pinCode: selectedAddress.pinCode,
       },
+
       total: subtotal,
+
+      payment: {
+        method: paymentMethod,
+        status: paymentMethod === "COD" ? "Pending" as const : "Paid" as const,
+        transactionId:
+          paymentMethod === "COD"
+            ? null
+            : `TXN-${Date.now()}`,
+      },
     };
 
     dispatch(placeOrder(order));
@@ -76,6 +107,7 @@ function Checkout() {
 
   return (
     <div className="mx-auto max-w-6xl p-4">
+
       <Link
         to="/cart"
         className="text-blue-600 hover:underline"
@@ -127,6 +159,7 @@ function Checkout() {
                     }`}
                   >
                     <div className="flex gap-3">
+
                       <input
                         type="radio"
                         name="deliveryAddress"
@@ -154,6 +187,7 @@ function Checkout() {
                           {item.city}, {item.state} - {item.pinCode}
                         </p>
                       </div>
+
                     </div>
                   </label>
                 ))}
@@ -167,17 +201,118 @@ function Checkout() {
               + Add or manage addresses
             </Link>
 
+            {/* Payment Method */}
+            <div className="mt-8 border-t pt-6">
+
+              <h2 className="mb-4 text-xl font-semibold">
+                Select Payment Method
+              </h2>
+
+              <div className="space-y-4">
+
+                <label className="flex items-center gap-3">
+                  <input
+                    type="radio"
+                    name="payment"
+                    checked={paymentMethod === "UPI"}
+                    onChange={() => setPaymentMethod("UPI")}
+                  />
+                  UPI
+                </label>
+
+                <label className="flex items-center gap-3">
+                  <input
+                    type="radio"
+                    name="payment"
+                    checked={paymentMethod === "Card"}
+                    onChange={() => setPaymentMethod("Card")}
+                  />
+                  Credit / Debit Card
+                </label>
+
+                <label className="flex items-center gap-3">
+                  <input
+                    type="radio"
+                    name="payment"
+                    checked={paymentMethod === "Net Banking"}
+                    onChange={() => setPaymentMethod("Net Banking")}
+                  />
+                  Net Banking
+                </label>
+
+                <label className="flex items-center gap-3">
+                  <input
+                    type="radio"
+                    name="payment"
+                    checked={paymentMethod === "COD"}
+                    onChange={() => setPaymentMethod("COD")}
+                  />
+                  Cash on Delivery
+                </label>
+
+              </div>
+
+              {/* UPI */}
+              {paymentMethod === "UPI" && (
+                <div className="mt-4">
+                  <label className="mb-2 block font-medium">
+                    Enter UPI ID
+                  </label>
+
+                  <input
+                    type="text"
+                    value={upiId}
+                    onChange={(e) => setUpiId(e.target.value)}
+                    placeholder="example@upi"
+                    className="w-full rounded-lg border p-2"
+                  />
+
+                  <p className="mt-1 text-sm text-gray-500">
+                    Example: user@upi
+                  </p>
+                </div>
+              )}
+
+              {/* Card */}
+              {paymentMethod === "Card" && (
+                <p className="mt-4 text-sm text-gray-600">
+                  Card payment simulation will be added next.
+                  Do not enter real card information.
+                </p>
+              )}
+
+              {/* Net Banking */}
+              {paymentMethod === "Net Banking" && (
+                <p className="mt-4 text-sm text-gray-600">
+                  Net Banking simulation will be added next.
+                </p>
+              )}
+
+              {/* COD */}
+              {paymentMethod === "COD" && (
+                <p className="mt-4 text-sm text-green-700">
+                  Pay when your order is delivered.
+                </p>
+              )}
+
+            </div>
+
+            {/* Place Order */}
             <button
               type="submit"
               disabled={savedAddresses.length === 0}
               className="mt-6 w-full rounded-lg bg-yellow-400 px-4 py-3 font-semibold hover:bg-yellow-500 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Place Order
+              {paymentMethod === "COD"
+                ? "Place Order"
+                : `Pay ₹${subtotal.toLocaleString("en-IN")}`}
             </button>
+
           </form>
 
           {/* Order Summary */}
           <div className="h-fit rounded-xl border bg-white p-6">
+
             <h2 className="mb-4 text-xl font-semibold">
               Order Summary
             </h2>
@@ -224,6 +359,7 @@ function Checkout() {
                 ₹{subtotal.toLocaleString("en-IN")}
               </span>
             </div>
+
           </div>
 
         </div>

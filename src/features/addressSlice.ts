@@ -54,9 +54,7 @@ const addressSlice = createSlice({
     },
 
     deleteAddress: (state, action: PayloadAction<string>) => {
-      state.items = state.items.filter(
-        (item) => item.id !== action.payload
-      );
+      state.items = state.items.filter((item) => item.id !== action.payload);
 
       if (state.selectedAddressId === action.payload) {
         state.selectedAddressId =
@@ -65,8 +63,24 @@ const addressSlice = createSlice({
           null;
       }
 
-      if (state.items.length > 0 && !state.items.some((item) => item.isDefault)) {
+      if (
+        state.items.length > 0 &&
+        !state.items.some((item) => item.isDefault)
+      ) {
         state.items[0].isDefault = true;
+      }
+    },
+
+    updateAddress: (state, action: PayloadAction<Address>) => {
+      const index = state.items.findIndex(
+        (item) => item.id === action.payload.id,
+      );
+
+      if (index !== -1) {
+        state.items[index] = {
+          ...state.items[index],
+          ...action.payload,
+        };
       }
     },
   },
@@ -77,6 +91,7 @@ export const {
   selectAddress,
   setDefaultAddress,
   deleteAddress,
+  updateAddress,
 } = addressSlice.actions;
 
 export default addressSlice.reducer;

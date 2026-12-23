@@ -2,10 +2,9 @@
 import { useState } from "react";
 import { useAppDispatch, useAppSelector } from "../hooks/hooks";
 import {
-  addAddress,
-  deleteAddress,
-  selectAddress,
-  setDefaultAddress,
+  addAddress, deleteAddress,
+  selectAddress, setDefaultAddress,
+  updateAddress, type Address
 } from "../features/addressSlice";
 
 function SavedAddresses() {
@@ -16,6 +15,7 @@ function SavedAddresses() {
   );
 
   const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -48,13 +48,29 @@ function SavedAddresses() {
       return;
     }
 
-    dispatch(
-      addAddress({
-        ...formData,
-        id: crypto.randomUUID(),
-        isDefault: items.length === 0,
-      })
-    );
+    if (editingId) {
+      const existingAddress = items.find(
+        (item) => item.id === editingId
+      );
+
+      if (!existingAddress) return;
+
+      dispatch(
+        updateAddress({
+          ...formData,
+          id: editingId,
+          isDefault: existingAddress.isDefault,
+        })
+      );
+    } else {
+      dispatch(
+        addAddress({
+          ...formData,
+          id: crypto.randomUUID(),
+          isDefault: items.length === 0,
+        })
+      );
+    }
 
     setFormData({
       fullName: "",
@@ -65,10 +81,24 @@ function SavedAddresses() {
       pinCode: "",
     });
 
+    setEditingId(null);
     setShowForm(false);
   };
 
-  return (
+  const handleEdit = (item: Address) => {
+    setFormData({
+      fullName: item.fullName,
+      phone: item.phone,
+      address: item.address,
+      city: item.city,
+      state: item.state,
+      pinCode: item.pinCode,
+    });
+
+    setEditingId(item.id);
+    setShowForm(true);
+  };
+   return (
     <div className="max-w-5xl mx-auto p-6">
       <h1 className="text-2xl font-bold mb-6">
         Your Addresses
@@ -76,7 +106,7 @@ function SavedAddresses() {
 
       <button
         onClick={() => setShowForm(!showForm)}
-        className="border border-gray-400 rounded p-4 w-full text-left mb-6 hover:bg-gray-50"
+        className="border border-gray-400 rounded p-5 w-50% text-left mb-4 hover:bg-gray-500"
       >
         + Add a new address
       </button>
@@ -87,7 +117,7 @@ function SavedAddresses() {
           className="border rounded-lg p-5 mb-6 space-y-4"
         >
           <h2 className="text-lg font-semibold">
-            Add a new address
+            {editingId ? "Edit Address" : "Add a new address"}
           </h2>
 
           {[
@@ -117,7 +147,7 @@ function SavedAddresses() {
             type="submit"
             className="bg-yellow-400 hover:bg-yellow-500 px-5 py-2 rounded"
           >
-            Save Address
+            {editingId ? "Update Address" : "Save Address"}
           </button>
         </form>
       )}
@@ -126,11 +156,10 @@ function SavedAddresses() {
         {items.map((item) => (
           <div
             key={item.id}
-            className={`border rounded-lg p-5 ${
-              selectedAddressId === item.id
+            className={`border rounded-lg p-5 ${selectedAddressId === item.id
                 ? "border-orange-500"
                 : "border-gray-300"
-            }`}
+              }`}
           >
             {item.isDefault && (
               <span className="text-green-700 text-sm font-semibold">
@@ -170,6 +199,13 @@ function SavedAddresses() {
               )}
 
               <button
+                onClick={() => handleEdit(item)}
+                className="text-blue-600"
+              >
+                Edit
+              </button>
+
+              <button
                 onClick={() => dispatch(deleteAddress(item.id))}
                 className="text-red-600"
               >
@@ -190,3 +226,6 @@ function SavedAddresses() {
 }
 
 export default SavedAddresses;
+
+
+ 
