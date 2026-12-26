@@ -20,10 +20,7 @@ const cartSlice = createSlice({
   name: "cart",
   initialState,
   reducers: {
-    addToCart: (
-      state,
-      action: PayloadAction<{ product: Product; quantity: number }>,
-    ) => {
+    addToCart: ( state,action: PayloadAction<{ product: Product; quantity: number }>,) => {
       const { product, quantity } = action.payload;
 
       const existingItem = state.items.find((item) => item.id === product.id);

@@ -7,6 +7,7 @@ import { clearCart } from "../features/cartSlice";
 import { selectAddress } from "../features/addressSlice";
 
 type PaymentMethod = "UPI" | "Card" | "COD" | "Net Banking";
+type PaymentStatus = "Idle" | "Processing" | "Success" | "Failed";
 
 function Checkout() {
   const cartItems = useAppSelector((state) => state.cart.items);
@@ -37,6 +38,9 @@ function Checkout() {
 
   const [upiId, setUpiId] = useState("");
 
+  const [paymentStatus, setPaymentStatus] =
+    useState<PaymentStatus>("Idle");
+
   // Calculate subtotal
   const subtotal = checkoutItems.reduce(
     (total, item) => total + item.price * item.quantity,
@@ -48,6 +52,11 @@ function Checkout() {
     event: React.FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
+
+    // Prevent duplicate submissions
+    if (paymentStatus === "Processing") {
+      return;
+    }
 
     // Validate selected address
     const selectedAddress = savedAddresses.find(
@@ -68,41 +77,64 @@ function Checkout() {
       return;
     }
 
-    // Create order
-    const order = {
-      orderId: `ORD-${Date.now()}`,
+    // Create and save order
+    const saveOrder = (
+      status: "Paid" | "Pending",
+      transactionId: string | null
+    ) => {
+      const order = {
+        orderId: `ORD-${Date.now()}`,
 
-      items: checkoutItems,
+        items: checkoutItems,
 
-      shipping: {
-        fullName: selectedAddress.fullName,
-        phone: selectedAddress.phone,
-        address: selectedAddress.address,
-        city: selectedAddress.city,
-        state: selectedAddress.state,
-        pinCode: selectedAddress.pinCode,
-      },
+        shipping: {
+          fullName: selectedAddress.fullName,
+          phone: selectedAddress.phone,
+          address: selectedAddress.address,
+          city: selectedAddress.city,
+          state: selectedAddress.state,
+          pinCode: selectedAddress.pinCode,
+        },
 
-      total: subtotal,
+        total: subtotal,
 
-      payment: {
-        method: paymentMethod,
-        status: paymentMethod === "COD" ? "Pending" as const : "Paid" as const,
-        transactionId:
-          paymentMethod === "COD"
-            ? null
-            : `TXN-${Date.now()}`,
-      },
+        payment: {
+          method: paymentMethod,
+          status,
+          transactionId,
+        },
+      };
+
+      dispatch(placeOrder(order));
+
+      // Clear cart only for normal checkout
+      if (!buyNowItem) {
+        dispatch(clearCart());
+      }
+
+      navigate("/order-confirmation");
     };
 
-    dispatch(placeOrder(order));
-
-    // Clear cart only for normal checkout
-    if (!buyNowItem) {
-      dispatch(clearCart());
+    // COD does not need online payment simulation
+    if (paymentMethod === "COD") {
+      saveOrder("Pending", null);
+      return;
     }
 
-    navigate("/order-confirmation");
+    // Card and Net Banking are not implemented yet
+    if (paymentMethod !== "UPI") {
+      alert("This payment method is not available yet.");
+      return;
+    }
+
+    // Simulate UPI payment (demo only)
+    setPaymentStatus("Processing");
+
+    setTimeout(() => {
+      setPaymentStatus("Success");
+
+      saveOrder("Paid", `TXN-${Date.now()}`);
+    }, 2000);
   };
 
   return (
@@ -127,7 +159,7 @@ function Checkout() {
           {/* Shipping Address */}
           <form
             onSubmit={handlePlaceOrder}
-            className="rounded-xl border bg-white p-6 md:col-span-2"
+            className="rounded-xl border bg-blue p-6 md:col-span-2"
             noValidate
           >
             <h2 className="mb-5 text-xl font-semibold">
@@ -170,14 +202,16 @@ function Checkout() {
                       />
 
                       <div>
-                        <p className="font-semibold">
-                          {item.fullName}
 
-                          {item.isDefault && (
+                         {item.isDefault && (
                             <span className="ml-2 text-sm text-green-600">
                               DEFAULT
                             </span>
                           )}
+                       
+                       
+                        <p className="font-semibold">
+                          {item.fullName}
                         </p>
 
                         <p>{item.phone}</p>
@@ -266,10 +300,6 @@ function Checkout() {
                     placeholder="example@upi"
                     className="w-full rounded-lg border p-2"
                   />
-
-                  <p className="mt-1 text-sm text-gray-500">
-                    Example: user@upi
-                  </p>
                 </div>
               )}
 
@@ -297,15 +327,25 @@ function Checkout() {
 
             </div>
 
+            {/* Payment Status */}
+            <p className="mt-4">
+              Payment Status: {paymentStatus}
+            </p>
+
             {/* Place Order */}
             <button
               type="submit"
-              disabled={savedAddresses.length === 0}
+              disabled={
+                savedAddresses.length === 0 ||
+                paymentStatus === "Processing"
+              }
               className="mt-6 w-full rounded-lg bg-yellow-400 px-4 py-3 font-semibold hover:bg-yellow-500 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {paymentMethod === "COD"
-                ? "Place Order"
-                : `Pay ₹${subtotal.toLocaleString("en-IN")}`}
+              {paymentStatus === "Processing"
+                ? "Processing..."
+                : paymentMethod === "COD"
+                  ? "Place Order"
+                  : `Pay ₹${subtotal.toLocaleString("en-IN")}`}
             </button>
 
           </form>
@@ -320,7 +360,7 @@ function Checkout() {
             {checkoutItems.map((item) => (
               <div
                 key={item.id}
-                className="flex justify-between gap-3 border-b py-3"
+                className="flex justify-between gap-3 border-b py-2"
               >
                 <div>
                   <p className="font-medium">
