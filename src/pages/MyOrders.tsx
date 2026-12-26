@@ -5,8 +5,6 @@ function MyOrders() {
   const orderState = useAppSelector((state) => state.order);
   const orders = orderState.orders ?? [];
 
-  console.log("Order state:", orderState);
-
   return (
     <div className="max-w-4xl mx-auto p-6">
       <h1 className="text-2xl font-bold mb-6">My Orders</h1>
