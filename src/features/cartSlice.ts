@@ -1,6 +1,8 @@
 
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import {createSelector, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { Product } from "../types/types";
+import type {RootState} from "../store/store";
+
 
 type CartItem = Product & {
   quantity: number;
@@ -69,3 +71,20 @@ export const {
 } = cartSlice.actions;
 
 export default cartSlice.reducer;
+
+export const selectCartItems = (state: RootState) => state.cart.items;
+
+export const selectCartTotalItems = createSelector(
+  [selectCartItems],
+  (items) => items.reduce((sum, item) => sum + item.quantity, 0)
+);
+
+export const selectCartSubtotal = createSelector(
+  [selectCartItems],
+  (items) => items.reduce((sum, item) => sum + item.price * item.quantity, 0)
+);
+
+export const selectIsCartEmpty = createSelector(
+  [selectCartItems],
+  (items) => items.length === 0
+);

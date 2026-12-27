@@ -1,15 +1,16 @@
 import { Link } from "react-router-dom";
 import { useAppSelector } from "../hooks/hooks";
+import { selectOrders, selectHasOrders } from "../features/orderSlice";
 
 function MyOrders() {
-  const orderState = useAppSelector((state) => state.order);
-  const orders = orderState.orders ?? [];
+  const orders = useAppSelector(selectOrders);
+  const hasOrders = useAppSelector(selectHasOrders);
 
   return (
     <div className="max-w-4xl mx-auto p-6">
       <h1 className="text-2xl font-bold mb-6">My Orders</h1>
 
-      {orders.length === 0 ? (
+      {!hasOrders ? (
         <div className="text-center">
           <p className="text-gray-600">
             You haven't placed any orders yet.

@@ -7,25 +7,22 @@ import {
   removeFromCart,
 } from "../features/cartSlice";
 import { Trash2, Minus, Plus } from "lucide-react";
+import { selectCartItems,selectCartTotalItems,selectCartSubtotal,selectIsCartEmpty,} from "../features/cartSlice";
 
 function Cart() {
   const dispatch = useAppDispatch();
 
-  const cartItems = useAppSelector(
-    (state) => state.cart.items
-  );
+  const cartItems = useAppSelector(selectCartItems);
+    
 
   // Calculate total quantity
-  const totalItems = cartItems.reduce(
-    (total, item) => total + item.quantity,
-    0
-  );
+  const totalItems = useAppSelector(selectCartTotalItems);
 
   // Calculate subtotal
-  const subtotal = cartItems.reduce(
-    (total, item) => total + item.price * item.quantity,
-    0
-  );
+  const subtotal = useAppSelector(selectCartSubtotal);
+
+  // Check if cart is empty
+  const isCartEmpty = useAppSelector(selectIsCartEmpty);
 
   return (
     <div className="min-h-screen bg-gray-100 p-5">
@@ -39,7 +36,7 @@ function Cart() {
           {totalItems} items in your cart
         </p>
 
-        {cartItems.length === 0 ? (
+        {isCartEmpty ? (
           <div className="py-10 text-center">
             <p className="mb-4 text-lg text-gray-600">
               Your cart is empty.

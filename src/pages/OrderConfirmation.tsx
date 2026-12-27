@@ -1,11 +1,10 @@
 import { Link } from "react-router-dom";
 import { CheckCircle } from "lucide-react";
 import { useAppSelector } from "../hooks/hooks";
+import {selectCurrentOrder} from "../features/orderSlice";
 
 function OrderConfirmation() {
-  const order = useAppSelector(
-    (state) => state.order.currentOrder
-  );
+  const order = useAppSelector(selectCurrentOrder);
 
   if (!order) {
     return (

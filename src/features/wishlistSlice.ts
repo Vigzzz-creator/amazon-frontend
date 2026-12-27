@@ -1,6 +1,7 @@
 
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import {createSelector, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { Product } from "../types/types";
+import type {RootState} from "../store/store";
 
 type WishlistState = {
   items: Product[];
@@ -36,3 +37,10 @@ export const { addToWishlist, removeFromWishlist } =
   wishlistSlice.actions;
 
 export default wishlistSlice.reducer;
+
+export const selectWishlistItems = (state: RootState) => state.wishlist.items;
+
+export const selectWishlistCount = createSelector(
+  selectWishlistItems,
+  (wishlistItems) => wishlistItems.length
+);

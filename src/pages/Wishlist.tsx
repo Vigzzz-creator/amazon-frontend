@@ -5,13 +5,13 @@ import { Heart, ShoppingCart, Trash2 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../hooks/hooks";
 import { removeFromWishlist } from "../features/wishlistSlice";
 import { addToCart } from "../features/cartSlice";
+import {selectWishlistItems,selectWishlistCount} from "../features/wishlistSlice";
 
 function Wishlist() {
   const dispatch = useAppDispatch();
 
-  const wishlistItems = useAppSelector(
-    (state) => state.wishlist.items
-  );
+  const wishlistItems = useAppSelector(selectWishlistItems);
+  const wishlistCount = useAppSelector(selectWishlistCount);
 
   return (
     <div className="min-h-screen bg-gray-100 p-4 md:p-8">
@@ -22,7 +22,7 @@ function Wishlist() {
           Your Wishlist
         </h1>
 
-        {wishlistItems.length === 0 ? (
+        {wishlistCount===0 ? (
           <div className="py-16 text-center">
             <Heart size={50} className="mx-auto mb-4 text-gray-300" />
 
@@ -43,6 +43,7 @@ function Wishlist() {
           </div>
         ) : (
           <div className="space-y-5">
+             <h1> your wishlist has {wishlistCount} items</h1>
             {wishlistItems.map((item) => (
               <div
                 key={item.id}
