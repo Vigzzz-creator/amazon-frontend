@@ -1,6 +1,7 @@
 
-import { createSlice} from "@reduxjs/toolkit";
+import { createSelector,createSlice, } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
+import type { RootState } from "../store/store";
 
 export interface Address {
   id: string;
@@ -95,3 +96,11 @@ export const {
 } = addressSlice.actions;
 
 export default addressSlice.reducer;
+
+export const selectAddressItems = (state: RootState) => state.address.items;
+export const selectSelectedAddressId = (state: RootState) => state.address.selectedAddressId;
+export const selectSelectedAddress = createSelector(
+  [selectAddressItems, selectSelectedAddressId],
+  (items, selectedAddressId) =>
+    items.find((item) => item.id === selectedAddressId) ?? null,
+);

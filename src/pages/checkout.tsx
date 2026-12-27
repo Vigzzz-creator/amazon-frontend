@@ -4,21 +4,25 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { placeOrder } from "../features/orderSlice";
 import { useAppDispatch, useAppSelector } from "../hooks/hooks";
 import { clearCart } from "../features/cartSlice";
-import { selectAddress } from "../features/addressSlice";
+import {
+  selectAddress, // <-- was SelectedAddressId
+  selectAddressItems,
+  selectSelectedAddressId,
+  selectSelectedAddress,
+} from "../features/addressSlice";
+import {selectCartItems,selectCartTotalItems,selectCartSubtotal,} from "../features/cartSlice";
 
 type PaymentMethod = "UPI" | "Card" | "COD" | "Net Banking";
 type PaymentStatus = "Idle" | "Processing" | "Success" | "Failed";
 
 function Checkout() {
-  const cartItems = useAppSelector((state) => state.cart.items);
+  const cartItems = useAppSelector(selectCartItems);
+  const totalItems = useAppSelector(selectCartTotalItems);
+  const subtotal = useAppSelector(selectCartSubtotal);
 
-  const savedAddresses = useAppSelector(
-    (state) => state.address.items
-  );
-
-  const selectedAddressId = useAppSelector(
-    (state) => state.address.selectedAddressId
-  );
+  const savedAddresses = useAppSelector(selectAddressItems);
+  const selectedAddress = useAppSelector(selectSelectedAddress);
+ const selectedAddressId = useAppSelector(selectSelectedAddressId);
 
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -40,13 +44,7 @@ function Checkout() {
 
   const [paymentStatus, setPaymentStatus] =
     useState<PaymentStatus>("Idle");
-
-  // Calculate subtotal
-  const subtotal = checkoutItems.reduce(
-    (total, item) => total + item.price * item.quantity,
-    0
-  );
-
+ 
   // Handle order submission
   const handlePlaceOrder = (
     event: React.FormEvent<HTMLFormElement>
@@ -57,11 +55,6 @@ function Checkout() {
     if (paymentStatus === "Processing") {
       return;
     }
-
-    // Validate selected address
-    const selectedAddress = savedAddresses.find(
-      (item) => item.id === selectedAddressId
-    );
 
     if (!selectedAddress) {
       alert("Please select a delivery address");
@@ -377,6 +370,13 @@ function Checkout() {
                 </p>
               </div>
             ))}
+
+            <div className="mt-4 flex justify-between">
+              <span>Total Items</span>
+              <span>
+                {totalItems}
+              </span>
+            </div>
 
             <div className="mt-4 flex justify-between">
               <span>Subtotal</span>

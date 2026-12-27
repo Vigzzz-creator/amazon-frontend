@@ -2,10 +2,10 @@
 import {useState} from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, Star, Heart, ShoppingCart } from "lucide-react";
-import { products } from "../data/products";
 import { useAppDispatch, useAppSelector } from "../hooks/hooks";
 import { addToCart } from "../features/cartSlice";
 import { addToWishlist,removeFromWishlist,} from "../features/wishlistSlice";
+import { selectProductById } from "../features/productsSlice";
 
 function ProductDetails() {
   const { id } = useParams();
@@ -17,9 +17,9 @@ function ProductDetails() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
-  const product = products.find(
-    (item) => item.id === Number(id)
-  );
+  const product = useAppSelector((state) =>
+  selectProductById(state, Number(id))
+);
 
   const isWishlisted = useAppSelector((state) =>
     state.wishlist.items.some((item) => item.id === Number(id))

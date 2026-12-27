@@ -11,11 +11,11 @@ import ProductDetails from "./pages/ProductDetails";
 import Cart from "./pages/Cart";
 import Wishlist from "./pages/Wishlist";
 import SearchResults from "./pages/SearchResults";
-import Products from "./pages/products";
-import Checkout from "./pages/checkout";
-import OrderConfirmation from "./pages/orderConfirmation";
+import Products from "./pages/Products";
+import Checkout from "./pages/Checkout";
+import OrderConfirmation from "./pages/OrderConfirmation";
 import MyOrders from "./pages/MyOrders";
-import SavedAddress from "./pages/savedAddress";
+import SavedAddress from "./pages/SavedAddress";
 
 function App() {
   return (

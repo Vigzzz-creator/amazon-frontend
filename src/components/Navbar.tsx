@@ -3,18 +3,14 @@ import { Search, ShoppingCart, Heart } from "lucide-react";
 import { useState } from "react";
 import { Link , useNavigate} from "react-router-dom";
 import { useAppSelector } from "../hooks/hooks";
+import {selectCartTotalItems} from "../features/cartSlice";
 
 function Navbar() {
   const [searchTerm, setSearchTerm] = useState("");
   const navigate = useNavigate();
 
   // Get total cart quantity
-  const cartCount = useAppSelector((state) =>
-    state.cart.items.reduce(
-      (total, item) => total + item.quantity,
-      0
-    )
-  );
+  const cartCount = useAppSelector(selectCartTotalItems);
 
   // Get wishlist count
   const wishlistCount = useAppSelector(

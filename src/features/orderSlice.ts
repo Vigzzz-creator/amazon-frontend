@@ -1,13 +1,18 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import {
+  createSelector,
+  createSlice,
+  type PayloadAction,
+} from "@reduxjs/toolkit";
+import type { RootState } from "../store/store";
 
-interface OrderItem {
+export interface OrderItem {
   id: number;
   name: string;
   price: number;
   quantity: number;
 }
 
-interface ShippingDetails {
+export interface ShippingDetails {
   fullName: string;
   phone: string;
   address: string;
@@ -16,13 +21,13 @@ interface ShippingDetails {
   pinCode: string;
 }
 
-interface PaymentDetails {
+export interface PaymentDetails {
   method: "UPI" | "Card" | "COD" | "Net Banking";
   status: "Paid" | "Pending" | "Failed";
   transactionId: string | null;
 }
 
-interface Order {
+export interface Order {
   orderId: string;
   items: OrderItem[];
   shipping: ShippingDetails;
@@ -53,3 +58,25 @@ const orderSlice = createSlice({
 
 export const { placeOrder } = orderSlice.actions;
 export default orderSlice.reducer;
+
+// Base input selectors
+export const selectCurrentOrder = (state: RootState) =>
+  state.order.currentOrder;
+
+export const selectOrders = (state: RootState) => state.order.orders;
+
+// Memoized selectors
+export const selectOrdersCount = createSelector(
+  [selectOrders],
+  (orders) => orders.length
+);
+
+export const selectHasOrders = createSelector(
+  [selectOrders],
+  (orders) => orders.length > 0
+);
+
+export const selectTotalSpent = createSelector(
+  [selectOrders],
+  (orders) => orders.reduce((sum, order) => sum + order.total, 0)
+);
