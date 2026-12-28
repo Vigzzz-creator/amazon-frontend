@@ -1,10 +1,19 @@
 import { Link } from "react-router-dom";
 import { CheckCircle } from "lucide-react";
-import { useAppSelector } from "../hooks/hooks";
+import { useAppDispatch, useAppSelector } from "../hooks/hooks";
 import {selectCurrentOrder} from "../features/orderSlice";
+import{ clearCurrentOrder } from "../features/orderSlice";
+import { useEffect } from "react";
+import { clearCart } from "../features/cartSlice";
 
 function OrderConfirmation() {
   const order = useAppSelector(selectCurrentOrder);
+
+  const dispatch = useAppDispatch();
+
+  useEffect(() => {
+  dispatch(clearCart());
+}, [dispatch]);
 
   if (!order) {
     return (
@@ -75,7 +84,7 @@ function OrderConfirmation() {
           Total: ₹{order.total}
         </p>
 
-        <Link
+        <Link onClick={() => dispatch(clearCurrentOrder())}
           to="/products"
           className="inline-block mt-6 bg-yellow-400 hover:bg-yellow-500 text-black px-6 py-2 rounded-lg"
         >

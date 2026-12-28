@@ -1,107 +1,89 @@
-
-import { useState } from "react";
-import { products } from "../data/products";
+import { useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useAppSelector } from "../hooks/hooks";
+import { selectAllProducts } from "../features/productsSlice";
 import ProductCard from "../components/productCard";
 
+const CATEGORIES = ["All", "Electronics", "Fashion", "Home & Kitchen", "Books"];
+
 function Products() {
-  const [selectedCategory, setSelectedCategory] = useState("all");
-  const [sortOption, setSortOption] = useState("default");
+  const products = useAppSelector(selectAllProducts);
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  // Filter products by category
-  const filteredProducts = products.filter((product) => {
-    return (
-      selectedCategory === "all" ||
-      product.category === selectedCategory
+  const selectedCategory = searchParams.get("category") ?? "All";
+  const sortOrder = searchParams.get("sort") ?? "default";
+
+  const filteredProducts = useMemo(() => {
+    let result = products;
+
+    if (selectedCategory !== "All") {
+      result = result.filter((p) => p.category === selectedCategory);
+    }
+
+    if (sortOrder === "price-asc") {
+      result = [...result].sort((a, b) => a.price - b.price);
+    } else if (sortOrder === "price-desc") {
+      result = [...result].sort((a, b) => b.price - a.price);
+    } else if (sortOrder === "rating") {
+      result = [...result].sort((a, b) => b.rating - a.rating);
+    }
+
+    return result;
+  }, [products, selectedCategory, sortOrder]);
+
+  const updateParam = (key: string, value: string, defaultValue: string) => {
+    setSearchParams(
+      (prev) => {
+        if (value === defaultValue) {
+          prev.delete(key);
+        } else {
+          prev.set(key, value);
+        }
+        return prev;
+      },
+      { replace: true }
     );
-  });
-
-  // Sort filtered products
-  const sortedProducts = [...filteredProducts].sort((a, b) => {
-    if (sortOption === "low-to-high") {
-      return a.price - b.price;
-    }
-
-    if (sortOption === "high-to-low") {
-      return b.price - a.price;
-    }
-
-    if (sortOption === "rating") {
-      return b.rating - a.rating;
-    }
-
-    return 0;
-  });
+  };
 
   return (
-    <div className="min-h-screen bg-gray-100 p-6">
-      <div className="mx-auto max-w-7xl">
-
-        {/* Page Heading */}
-        <h1 className="mb-4 text-2xl font-bold text-gray-900">
-          All Products
-        </h1>
-
-        {/* Product Count */}
-        <p className="mb-4 text-sm text-gray-600">
-          {filteredProducts.length} products found
-        </p>
-
-        {/* Filters */}
-        <div className="mb-6 flex flex-wrap gap-3">
-
-          {/* Category Filter */}
-          <select
-            value={selectedCategory}
-            onChange={(event) =>
-              setSelectedCategory(event.target.value)
-            }
-            className="rounded-md border border-gray-300 bg-white p-3"
-          >
-            <option value="all">All Categories</option>
-            <option value="Electronics">Electronics</option>
-            <option value="Fashion">Fashion</option>
-            <option value="Home & Kitchen">Home & Kitchen</option>
-            <option value="Books">Books</option>
-          </select>
-
-          {/* Sorting */}
-          <select
-            value={sortOption}
-            onChange={(event) =>
-              setSortOption(event.target.value)
-            }
-            className="rounded-md border border-gray-300 bg-white p-3"
-          >
-            <option value="default">Sort By: Featured</option>
-            <option value="low-to-high">Price: Low to High</option>
-            <option value="high-to-low">Price: High to Low</option>
-            <option value="rating">Customer Rating</option>
-          </select>
-
-        </div>
-
-        {/* Product Results */}
-        {sortedProducts.length > 0 ? (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {sortedProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-              />
+    <div className="min-h-screen bg-gray-100 p-4 sm:p-6">
+      <div className="mx-auto max-w-6xl">
+        {/* Filter & Sort Controls */}
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-lg bg-white p-4 shadow-sm">
+          <div className="flex flex-wrap gap-2">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => updateParam("category", cat, "All")}
+                className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+                  selectedCategory === cat
+                    ? "bg-[#131921] text-white"
+                    : "bg-gray-100 text-gray-800 hover:bg-gray-200"
+                }`}
+              >
+                {cat}
+              </button>
             ))}
           </div>
-        ) : (
-          <div className="rounded-lg bg-white p-10 text-center shadow-sm">
-            <h2 className="text-xl font-semibold text-gray-900">
-              No products found
-            </h2>
 
-            <p className="mt-2 text-gray-500">
-              Try selecting another category.
-            </p>
-          </div>
-        )}
+          <select
+            value={sortOrder}
+            onChange={(e) => updateParam("sort", e.target.value, "default")}
+            className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+          >
+            <option value="default">Sort: Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Customer Rating</option>
+          </select>
+        </div>
 
+        {/* Product Grid */}
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredProducts.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
       </div>
     </div>
   );
