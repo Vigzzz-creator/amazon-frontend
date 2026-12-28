@@ -1,3 +1,4 @@
+import {lazy, Suspense} from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import SecondaryNavbar from "./components/SecondaryNavbar";
@@ -10,15 +11,15 @@ import { selectIsCartEmpty } from "./features/cartSlice";
 import { selectCurrentOrder } from "./features/orderSlice";
 import RouteGuard from "./components/RouteGuard";
 
-import ProductDetails from "./pages/ProductDetails";
-import Cart from "./pages/Cart";
-import Wishlist from "./pages/Wishlist";
-import SearchResults from "./pages/SearchResults";
-import Products from "./pages/Products";
-import Checkout from "./pages/Checkout";
-import OrderConfirmation from "./pages/OrderConfirmation";
-import MyOrders from "./pages/MyOrders";
-import SavedAddress from "./pages/SavedAddress";
+const ProductDetails = lazy(() => import("./pages/ProductDetails"));
+const Cart = lazy(() => import( "./pages/Cart"));
+const Wishlist = lazy(() => import( "./pages/Wishlist"));
+const SearchResults = lazy(() => import ("./pages/SearchResults"));
+const Products = lazy(() => import( "./pages/Products"));
+const Checkout = lazy(() => import( "./pages/Checkout"));
+const OrderConfirmation = lazy(() => import( "./pages/OrderConfirmation"));
+const MyOrders = lazy(() => import( "./pages/MyOrders"));
+const SavedAddress = lazy(() => import( "./pages/SavedAddress"));
 import ErrorPage from "./pages/ErrorPage";
 
 function HomePage() {
@@ -63,6 +64,14 @@ function OrderConfirmationGuard() {
     <RouteGuard isAllowed={Boolean(currentOrder)} redirectTo="/">
       <OrderConfirmation />
     </RouteGuard>
+  );
+}
+
+ function PageLoader() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-gray-100">
+      <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-300 border-t-[#131921]" />
+    </div>
   );
 }
 const router = createBrowserRouter(
@@ -124,7 +133,11 @@ const router = createBrowserRouter(
 );
 
 function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <Suspense fallback={<PageLoader />}>
+      <RouterProvider router={router} />
+    </Suspense>
+  );
 }
 
 export default App;

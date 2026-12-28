@@ -103,6 +103,8 @@ function ProductDetails() {
         <img
           src={`${import.meta.env.BASE_URL}${image.replace(/^\//, "")}`}
           alt={`${product.name} ${index + 1}`}
+          loading="lazy"
+  decoding="async"
           className="h-16 w-16 object-contain"
         />
       </button>

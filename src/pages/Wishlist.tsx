@@ -44,58 +44,64 @@ function Wishlist() {
         ) : (
           <div className="space-y-5">
              <h1> your wishlist has {wishlistCount} items</h1>
-            {wishlistItems.map((item) => (
-              <div
-                key={item.id}
-                className="flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-center"
-              >
-                <Link to={`/product/${item.id}`}>
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    className="h-32 w-32 object-contain"
-                  />
-                </Link>
+            {wishlistItems.map((item) => {
+              const imagePath = item.image.replace(/^\/+/, "");
+              const imageUrl = imagePath.startsWith("images/")
+                ? imagePath
+                : `images/${imagePath}`;
 
-                <div className="flex-1">
-                  <Link
-                    to={`/product/${item.id}`}
-                    className="text-lg font-semibold hover:text-blue-600"
-                  >
-                    {item.name}
+              return (
+                <div
+                  key={item.id}
+                  className="flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-center"
+                >
+                  <Link to={`/product/${item.id}`}>
+                    <img 
+                    loading="lazy"
+                    decoding="async"
+                      src={`${import.meta.env.BASE_URL}${imageUrl}`}
+                      alt={item.name}
+                      className="h-32 w-32 object-contain"
+                    />
                   </Link>
 
-                  <p className="mt-2 text-xl font-bold">
-                    ₹{item.price.toLocaleString("en-IN")}
-                  </p>
+                  <div className="flex-1">
+                    <Link
+                      to={`/product/${item.id}`}
+                      className="text-lg font-semibold hover:text-blue-600"
+                    >
+                      {item.name}
+                    </Link>
 
-                  <p className="mt-1 text-sm text-green-600">
-                    In Stock
-                  </p>
+                    <p className="mt-2 text-xl font-bold">
+                      ₹{item.price.toLocaleString("en-IN")}
+                    </p>
+
+                    <p className="mt-1 text-sm text-green-600">
+                      In Stock
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-3">
+                    <button
+                      onClick={() => dispatch(addToCart({ product: item, quantity: 1 }))}
+                      className="flex items-center gap-2 rounded-full bg-[#ffd814] px-4 py-2 text-sm font-medium hover:bg-[#f7ca00]"
+                    >
+                      <ShoppingCart size={17} />
+                      Add to Cart
+                    </button>
+
+                    <button
+                      onClick={() => dispatch(removeFromWishlist(item.id))}
+                      className="flex items-center gap-2 rounded-full border px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                    >
+                      <Trash2 size={17} />
+                      Remove
+                    </button>
+                  </div>
                 </div>
-
-                <div className="flex flex-wrap gap-3">
-                  <button
-                    onClick={() =>dispatch(
-                     addToCart({product: item,quantity: 1,}))}
-                    className="flex items-center gap-2 rounded-full bg-[#ffd814] px-4 py-2 text-sm font-medium hover:bg-[#f7ca00]"
-                  >
-                    <ShoppingCart size={17} />
-                    Add to Cart
-                  </button>
-
-                  <button
-                    onClick={() =>
-                      dispatch(removeFromWishlist(item.id))
-                    }
-                    className="flex items-center gap-2 rounded-full border px-4 py-2 text-sm text-red-600 hover:bg-red-50"
-                  >
-                    <Trash2 size={17} />
-                    Remove
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 

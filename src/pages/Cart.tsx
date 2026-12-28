@@ -54,18 +54,26 @@ function Cart() {
 
             {/* Cart Products */}
             <div className="space-y-5 md:col-span-2">
-              {cartItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-center"
-                >
-                  <img
-                    src={`${import.meta.env.BASE_URL}${item.image.replace(/^\//, "")}`}
-                    alt={item.name}
-                    className="h-28 w-28 object-contain"
-                  />
+              {cartItems.map((item) => {
+                const imagePath = item.image.replace(/^\/+/, "");
+                const imageUrl = imagePath.startsWith("images/")
+                  ? imagePath
+                  : `images/${imagePath}`;
 
-                  <div className="flex-1">
+                return (
+                  <div
+                    key={item.id}
+                    className="flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-center"
+                  >
+                    <img
+                      src={`${import.meta.env.BASE_URL}${imageUrl}`}
+                      alt={item.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-28 w-28 object-contain"
+                    />
+
+                    <div className="flex-1">
                     <h2 className="text-lg font-semibold">
                       {item.name}
                     </h2>
@@ -123,13 +131,14 @@ function Cart() {
                       </button>
 
                     </div>
-                  </div>
+                    </div>
 
-                  <p className="text-lg font-bold">
-                    ₹{(item.price * item.quantity).toLocaleString("en-IN")}
-                  </p>
-                </div>
-              ))}
+                    <p className="text-lg font-bold">
+                      ₹{(item.price * item.quantity).toLocaleString("en-IN")}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
 
             {/* Subtotal */}
