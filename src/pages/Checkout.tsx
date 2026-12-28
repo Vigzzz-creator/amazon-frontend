@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { placeOrder } from "../features/orderSlice";
 import { useAppDispatch, useAppSelector } from "../hooks/hooks";
-import { clearCart } from "../features/cartSlice";
+import {clearCart} from "../features/cartSlice";
 import {
   selectAddress, // <-- was SelectedAddressId
   selectAddressItems,

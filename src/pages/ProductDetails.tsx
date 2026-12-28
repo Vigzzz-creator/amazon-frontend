@@ -222,11 +222,9 @@ function ProductDetails() {
                 value={Math.min(quantity, remainingStock)}
                 disabled={remainingStock === 0}
                 onChange={(event) => setQuantity(Number(event.target.value))}
-                className="rounded-md border border-gray-300 bg-white px-3 py-2"
+                className="rounded-md border border-white bg-white px-3 py-2"
               >
-
-
-                {Array.from(
+                  {Array.from(
                   { length: Math.min(remainingStock, 10) },
                   (_, index) => (
                     <option key={index + 1} value={index + 1}>

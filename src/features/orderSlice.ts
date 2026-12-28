@@ -53,10 +53,13 @@ const orderSlice = createSlice({
       state.currentOrder = action.payload;
       state.orders.unshift(action.payload);
     },
+    clearCurrentOrder: (state) => {
+  state.currentOrder = null;
+  },
   },
 });
 
-export const { placeOrder } = orderSlice.actions;
+export const { placeOrder, clearCurrentOrder } = orderSlice.actions;
 export default orderSlice.reducer;
 
 // Base input selectors

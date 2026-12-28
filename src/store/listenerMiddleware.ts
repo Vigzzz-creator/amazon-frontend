@@ -14,9 +14,9 @@ import {
   deleteAddress,
   updateAddress,
 } from "../features/addressSlice";
-import { placeOrder } from "../features/orderSlice";
 // Note: import your exact wishlist action names here
 import { addToWishlist,removeFromWishlist } from "../features/wishlistSlice";
+import { placeOrder, clearCurrentOrder } from "../features/orderSlice";
 
 export const listenerMiddleware = createListenerMiddleware();
 
@@ -68,5 +68,13 @@ startAppListening({
   effect: (_action, listenerApi) => {
     const state = listenerApi.getState();
     localStorage.setItem("wishlist", JSON.stringify(state.wishlist.items));
+  },
+});
+
+startAppListening({
+  matcher: isAnyOf(placeOrder, clearCurrentOrder),
+  effect: (_action, listenerApi) => {
+    const state = listenerApi.getState();
+    localStorage.setItem("order", JSON.stringify(state.order));
   },
 });
