@@ -1,5 +1,5 @@
 
-
+import {memo} from "react";
 import type { Product } from "../types/types";
 import { Star, ShoppingCart, Heart } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -53,6 +53,8 @@ function ProductCard({ product }: ProductCardProps) {
         <img
           src={`${import.meta.env.BASE_URL}${product.image.replace(/^\//, "")}`}
           alt={product.name}
+          loading="lazy"
+          decoding="async"
           className="h-48 w-full object-contain"
         />
 
@@ -94,4 +96,4 @@ function ProductCard({ product }: ProductCardProps) {
   );
 }
 
-export default ProductCard;
+export default memo(ProductCard);
