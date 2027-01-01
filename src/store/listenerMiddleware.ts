@@ -17,6 +17,7 @@ import {
 // Note: import your exact wishlist action names here
 import { addToWishlist,removeFromWishlist } from "../features/wishlistSlice";
 import { placeOrder, clearCurrentOrder } from "../features/orderSlice";
+import { showToast,hideToast } from "../features/toastSlice";
 
 export const listenerMiddleware = createListenerMiddleware();
 
@@ -76,5 +77,53 @@ startAppListening({
   effect: (_action, listenerApi) => {
     const state = listenerApi.getState();
     localStorage.setItem("order", JSON.stringify(state.order));
+  },
+});
+
+startAppListening({
+  actionCreator: addToCart,
+  effect: (action, listenerApi) => {
+    listenerApi.dispatch(
+      showToast({
+        message: `Added "${action.payload.product.name}" to Cart`,
+        type: "success",
+      })
+    );
+  },
+});
+
+// Toast: Added to Wishlist
+startAppListening({
+  actionCreator: addToWishlist,
+  effect: (action, listenerApi) => {
+    listenerApi.dispatch(
+      showToast({
+        message: `Saved "${action.payload.name}" to Wishlist`,
+        type: "info",
+      })
+    );
+  },
+});
+
+// Toast: Removed from Wishlist
+startAppListening({
+  actionCreator: removeFromWishlist,
+  effect: (_action, listenerApi) => {
+    listenerApi.dispatch(
+      showToast({
+        message: "Removed from Wishlist",
+        type: "info",
+      })
+    );
+  },
+});
+
+// Auto-dismiss toast after 2.5 seconds (cancels previous timer if a new toast arrives)
+startAppListening({
+  actionCreator: showToast,
+  effect: async (_action, listenerApi) => {
+    listenerApi.cancelActiveListeners();
+    await listenerApi.delay(2500);
+    listenerApi.dispatch(hideToast());
   },
 });

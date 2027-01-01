@@ -251,7 +251,8 @@ function ProductDetails() {
                   })
                 )
               }
-              className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#ffd814] py-2.5 font-medium text-gray-900 transition hover:bg-[#f7ca00] disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#ffd814] py-2.5 font-medium text-gray-900 transition hover:bg-[#f7ca00] disabled:cursor-not-allowed disabled:opacity-50 
+              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
             >
               <ShoppingCart size={18} />
               Add to Cart
@@ -305,7 +306,7 @@ function ProductDetails() {
                       setDeliveryMessage("Please enter a valid 6-digit PIN code.");
                     }
                   }}
-                  className="rounded-md bg-yellow-400 px-4 py-2 text-sm font-semibold hover:bg-yellow-500"
+                  className="rounded-md bg-yellow-400 px-4 py-2 text-sm font-semibold hover:bg-yellow-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
                 >
                   Check
                 </button>

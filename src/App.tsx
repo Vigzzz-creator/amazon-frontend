@@ -20,7 +20,9 @@ const Checkout = lazy(() => import( "./pages/Checkout"));
 const OrderConfirmation = lazy(() => import( "./pages/OrderConfirmation"));
 const MyOrders = lazy(() => import( "./pages/MyOrders"));
 const SavedAddress = lazy(() => import( "./pages/SavedAddress"));
+const Form = lazy(() => import("./pages/Form"));
 import ErrorPage from "./pages/ErrorPage";
+import Toast from "./components/Toast";
 
 function HomePage() {
   const products = useAppSelector(selectAllProducts);
@@ -126,6 +128,11 @@ const router = createBrowserRouter(
       element: <SavedAddress />,
       errorElement: <ErrorPage />,
     },
+    {
+      path: "/form",
+      element: <Form />,
+      errorElement: <ErrorPage />,
+    },
   ],
   {
     basename: import.meta.env.BASE_URL,
@@ -136,6 +143,7 @@ function App() {
   return (
     <Suspense fallback={<PageLoader />}>
       <RouterProvider router={router} />
+      <Toast />
     </Suspense>
   );
 }
