@@ -36,7 +36,7 @@ function ProductCard({ product }: ProductCardProps) {
       <button
         onClick={handleWishlist}
         aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-        className="mb-2 ml-auto block"
+        className="mb-2 ml-auto block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
       >
         <Heart
           size={24}
@@ -55,7 +55,7 @@ function ProductCard({ product }: ProductCardProps) {
           alt={product.name}
           loading="lazy"
           decoding="async"
-          className="h-48 w-full object-contain"
+          className="h-48 w-full object-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
         />
 
         <h2 className="mt-3 min-h-14 line-clamp-2 text-lg font-semibold text-gray-900">

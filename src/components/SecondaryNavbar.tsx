@@ -1,5 +1,6 @@
 
 import { Menu } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const navItems = [
   "Today's Deals",
@@ -28,6 +29,12 @@ function SecondaryNavbar() {
           </button>
         ))}
 
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <Link to="/form" className="hover:underline">
+            Sign in
+          </Link>
+
+        </div>
       </div>
     </nav>
   );

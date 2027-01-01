@@ -5,13 +5,17 @@ import wishlistReducer from "../features/wishlistSlice";
 import orderReducer from "../features/orderSlice";
 import addressReducer from "../features/addressSlice";
 import { listenerMiddleware } from "./listenerMiddleware";
+import toastReducer from "../features/toastSlice";
+import { productsApi } from "../features/productsApi";
 
 const rootReducer = combineReducers({
   products: productsReducer,
   cart: cartReducer,
   wishlist: wishlistReducer,
+  toast: toastReducer,
   order: orderReducer,
   address: addressReducer,
+  [productsApi.reducerPath]: productsApi.reducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;
@@ -32,7 +36,7 @@ export const store = configureStore({
     },
   },
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().prepend(listenerMiddleware.middleware),
+    getDefaultMiddleware().prepend(listenerMiddleware.middleware).concat(productsApi.middleware),
 });
 
 export type AppDispatch = typeof store.dispatch;
